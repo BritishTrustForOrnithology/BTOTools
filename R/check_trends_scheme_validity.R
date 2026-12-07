@@ -17,7 +17,8 @@
 #' * Are columns the correct type?
 #' * Are there empty rows?
 #' * Are values in the source scheme name and report year columns the same as the values stated within in the filename?
-#' For specific details, check the formatting document. The accepted scheme values and column types can be viewed in [trends_vals].
+#' 
+#' For specific details, check the formatting document. The accepted scheme values and column types can be viewed in [trends_vals]. Note that they are case sensitive, i.e. 'Source Scheme' will be read differently from 'Source scheme' and will be flagged up by the checker as an error.
 #' 
 #' Additionally, beyond certain attribute (for metadata), column name (for graph and change data), and file name checks, the function is unable to check for errors in the actual values inputted, such as typos. The function also does not currently check whether species names follow the current IOC English names list as adopted in [global_species_lookup].
 #' 
@@ -36,7 +37,8 @@
 #' @param path Path to single .csv dataset, or folder containing .csv datasets. If a single dataset is passed in, some checks will halt script execution if failed, but this won't happen if a folder is passed in.
 #' @return None
 #' 
-#' @import dplyr
+#' 
+#' @importFrom dplyr case_when full_join if_else mutate rename select
 #' @export
 #' @md
 #' 
@@ -226,7 +228,7 @@ check_metadata <- function(df, info, log) {
   requirements <- trends_vals$metadata
   
   cols <- df %>% 
-    rename(name = attribute)
+    dplyr::rename(name = attribute)
   #for checking class types later
   cols$class_observed <- unlist(lapply(cols$value,class))
   
@@ -236,8 +238,8 @@ check_metadata <- function(df, info, log) {
   # check for issues with each row
   # priority: missing, invalid, value needed (mandatory), wrong type (detected vs what it should be)
   errors <- joined %>% 
-    mutate(
-      issue = case_when(
+    dplyr::mutate(
+      issue = dplyr::case_when(
         !name %in% cols$name ~ "missing attribute",
         !name %in% requirements$name ~ "invalid attribute name",
         required == TRUE & is.na(value) ~ "missing value (mandatory attribute)",
@@ -248,9 +250,9 @@ check_metadata <- function(df, info, log) {
   
   # filter out rows without issues and clean columns
   errors <- errors %>% 
-    filter(!is.na(issue)) %>% 
-    select(name, issue) %>% 
-    rename(attribute = name)
+    dplyr::filter(!is.na(issue)) %>% 
+    dplyr::select(name, issue) %>% 
+    dplyr::rename(attribute = name)
   
   
   if (nrow(errors) > 0) {
@@ -310,7 +312,7 @@ check_data <- function(df, info, requirements, log) {
   df_list <- as.list(df)
   
   # column information - name, is column completely empty, does col have empty fields, and class typing if column isn't empty
-  cols <- tibble(
+  cols <- dplyr::tibble(
     name = names(df_list),
     empty = sapply(df_list, function(col) {all(is.na(col))}),
     has_missing = sapply(df_list, function(col) {any(is.na(col))})
@@ -320,7 +322,7 @@ check_data <- function(df, info, requirements, log) {
   
   # for columns observed to be empty, remove the class observed to not mess up type checks
   cols <- cols %>% mutate(
-    class_observed = if_else(empty, NA, class_observed)
+    class_observed = dplyr::if_else(empty, NA, class_observed)
   )
   
   # merge together - full join so can check missing accepted fields and fields that aren't accepted
@@ -329,8 +331,8 @@ check_data <- function(df, info, requirements, log) {
   # check for issues with each row
   # required but missing, invalid attribute name, required but empty, (missing values found in required col - add?), class wrong
   errors <- joined %>% 
-    mutate(
-      issue = case_when(
+    dplyr::mutate(
+      issue = dplyr::case_when(
         required == TRUE & !name %in% cols$name ~ "missing mandatory attribute",
         !name %in% requirements$name ~ "invalid attribute name",
         # TODO: another case for missing values in mandatory attribute? 

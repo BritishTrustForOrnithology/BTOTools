@@ -26,8 +26,9 @@ The function checks for various things, including:
 \item Are columns the correct type?
 \item Are there empty rows?
 \item Are values in the source scheme name and report year columns the same as the values stated within in the filename?
-For specific details, check the formatting document. The accepted scheme values and column types can be viewed in \link{trends_vals}.
 }
+
+For specific details, check the formatting document. The accepted scheme values and column types can be viewed in \link{trends_vals}. Note that they are case sensitive, i.e. 'Source Scheme' will be read differently from 'Source scheme' and will be flagged up by the checker as an error.
 
 Additionally, beyond certain attribute (for metadata), column name (for graph and change data), and file name checks, the function is unable to check for errors in the actual values inputted, such as typos. The function also does not currently check whether species names follow the current IOC English names list as adopted in \link{global_species_lookup}.
 
